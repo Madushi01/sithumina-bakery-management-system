@@ -15,11 +15,45 @@ type Product = {
   image: string;
 };
 
+const STORAGE_KEY = "sithumina-products-admin";
+
 const initialProducts: Product[] = [
-  { id: 1, name: "Chocolate Cake", category: "Cake", price: 1500, description: "Fresh Chocolate Cake", status: "Available", image: "/products/download (7).png" },
-  { id: 2, name: "Vanilla Cake", category: "Cake", price: 1200, description: "Soft vanilla sponge cake", status: "Available", image: "/products/download (10).png" },
-  { id: 3, name: "Croissant", category: "Pastry", price: 500, description: "Buttery flaky croissant", status: "Available", image: "/products/download (12).png" },
-  { id: 4, name: "Cupcake", category: "Sweets", price: 450, description: "Cupcake with creamy topping", status: "Out of Stock", image: "/products/download (14).png" },
+  {
+    id: 1,
+    name: "Chocolate Cake",
+    category: "Cake",
+    price: 1500,
+    description: "Fresh Chocolate Cake",
+    status: "Available",
+    image: "/products/download (7).png",
+  },
+  {
+    id: 2,
+    name: "Vanilla Cake",
+    category: "Cake",
+    price: 1200,
+    description: "Soft vanilla sponge cake",
+    status: "Available",
+    image: "/products/download (10).png",
+  },
+  {
+    id: 3,
+    name: "Croissant",
+    category: "Pastry",
+    price: 500,
+    description: "Buttery flaky croissant",
+    status: "Available",
+    image: "/products/download (12).png",
+  },
+  {
+    id: 4,
+    name: "Cupcake",
+    category: "Sweets",
+    price: 450,
+    description: "Cupcake with creamy topping",
+    status: "Out of Stock",
+    image: "/products/download (14).png",
+  },
 ];
 
 /* ---------- Sidebar ---------- */
@@ -113,7 +147,6 @@ export default function ManageProductsPage() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [loaded, setLoaded] = useState(false);
 
-  // "list" = products table, "form" = Add / Edit screen
   const [view, setView] = useState<"list" | "form">("list");
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -126,23 +159,28 @@ export default function ManageProductsPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load saved products from browser storage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("sithumina-products-admin");
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        setProducts(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setProducts(parsed);
+        }
       }
-    } catch {
-      console.error("Could not load saved products.");
+    } catch (err) {
+      console.error("Could not load saved products:", err);
+    } finally {
+      setLoaded(true);
     }
-    setLoaded(true);
   }, []);
 
-  // Save products in browser storage
   useEffect(() => {
-    if (loaded) {
-      localStorage.setItem("sithumina-products-admin", JSON.stringify(products));
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    } catch (err) {
+      console.error("Could not save products to localStorage:", err);
     }
   }, [products, loaded]);
 
@@ -185,8 +223,17 @@ export default function ManageProductsPage() {
       return;
     }
 
+    if (file.size > 1.5 * 1024 * 1024) {
+      alert("Please choose an image smaller than 1.5MB.");
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onloadend = () => setImage(String(reader.result));
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        setImage(reader.result);
+      }
+    };
     reader.readAsDataURL(file);
   };
 
@@ -238,7 +285,6 @@ export default function ManageProductsPage() {
       <Sidebar active="Manage Products" />
 
       <main style={styles.page}>
-        {/* ================= ADD / EDIT SCREEN ================= */}
         {view === "form" && (
           <>
             <h1 style={styles.heading}>
@@ -246,7 +292,6 @@ export default function ManageProductsPage() {
             </h1>
 
             <form onSubmit={saveProduct} style={styles.formLayout}>
-              {/* Image column */}
               <div style={styles.imageColumn}>
                 <input
                   ref={fileInputRef}
@@ -300,7 +345,6 @@ export default function ManageProductsPage() {
                 )}
               </div>
 
-              {/* Fields column */}
               <div style={styles.fieldsColumn}>
                 <div style={styles.fieldRow}>
                   <label style={styles.fieldLabel} htmlFor="name">
@@ -397,13 +441,12 @@ export default function ManageProductsPage() {
           </>
         )}
 
-        {/* ================= PRODUCTS LIST ================= */}
         {view === "list" && (
           <>
             <h1 style={styles.heading}>Manage Products</h1>
 
             <div style={styles.addRow}>
-              <button onClick={openAddForm} style={styles.addButton}>
+              <button type="button" onClick={openAddForm} style={styles.addButton}>
                 + Add Products
               </button>
             </div>
@@ -443,6 +486,7 @@ export default function ManageProductsPage() {
 
                     <div style={{ ...styles.cell, flex: 1.2, gap: "14px" }}>
                       <button
+                        type="button"
                         onClick={() => openEditForm(product)}
                         style={styles.iconButton}
                         aria-label={`Edit ${product.name}`}
@@ -454,6 +498,7 @@ export default function ManageProductsPage() {
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => deleteProduct(product.id)}
                         style={styles.iconButton}
                         aria-label={`Delete ${product.name}`}
@@ -500,8 +545,6 @@ const styles: { [key: string]: React.CSSProperties } = {
     background: "#ffffff",
     fontFamily: "Poppins, Arial, sans-serif",
   },
-
-  /* Sidebar */
   sidebar: {
     width: "260px",
     flexShrink: 0,
@@ -526,8 +569,6 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontSize: "18px",
     fontWeight: 700,
   },
-
-  /* Main content */
   page: {
     flex: 1,
     minWidth: 0,
@@ -539,8 +580,6 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontWeight: 800,
     margin: "0 0 15px",
   },
-
-  /* Add / Edit form */
   formLayout: {
     display: "flex",
     gap: "30px",
@@ -658,8 +697,6 @@ const styles: { [key: string]: React.CSSProperties } = {
     fontSize: "13px",
     cursor: "pointer",
   },
-
-  /* Products list */
   addRow: {
     display: "flex",
     justifyContent: "flex-end",

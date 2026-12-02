@@ -2,12 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useCart } from "../../context/CartContext";
 
 type Product = {
   id: number;
   name: string;
   price: number;
   image: string;
+};
+
+type CartContextValue = {
+  addToCart?: (item: {
+    id: number;
+    name: string;
+    price: number;
+    image: string;
+  }) => void;
+  cartCount?: number;
 };
 
 const categories: { name: string; products: Product[] }[] = [
@@ -101,6 +112,7 @@ const categories: { name: string; products: Product[] }[] = [
 ];
 
 export default function ProductsPage() {
+  const { addToCart, cartCount } = (useCart() || {}) as CartContextValue;
   const [search, setSearch] = useState("");
   const [added, setAdded] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -114,10 +126,17 @@ export default function ProductsPage() {
     }))
     .filter((category) => category.products.length > 0);
 
-  const addToCart = (id: number) => {
-    setAdded((old) =>
-      old.includes(id) ? old : [...old, id]
-    );
+  const handleAddToCart = (product: Product) => {
+    if (typeof addToCart === "function") {
+      addToCart({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+      });
+    }
+
+    setAdded((old) => (old.includes(product.id) ? old : [...old, product.id]));
   };
 
   return (
@@ -132,18 +151,46 @@ export default function ProductsPage() {
         boxSizing: "border-box",
       }}
     >
-      {/* Page Heading */}
-      <h1
+      {/* Page Heading + Cart Link */}
+      <div
         style={{
-          textAlign: "center",
-          fontSize: "30px",
-          fontWeight: 700,
-          margin: "0 0 25px",
-          color: "#30231c",
+          position: "relative",
+          maxWidth: "1250px",
+          margin: "0 auto 25px",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
         }}
       >
-        Our Products
-      </h1>
+        <h1
+          style={{
+            textAlign: "center",
+            fontSize: "30px",
+            fontWeight: 700,
+            margin: 0,
+            color: "#30231c",
+          }}
+        >
+          Our Products
+        </h1>
+
+        <Link
+          href="/cart"
+          style={{
+            position: "absolute",
+            right: 0,
+            backgroundColor: "#30231c",
+            color: "#ffffff",
+            textDecoration: "none",
+            padding: "10px 18px",
+            borderRadius: "22px",
+            fontSize: "14px",
+            fontWeight: 600,
+          }}
+        >
+          Cart ({cartCount || 0})
+        </Link>
+      </div>
 
       {/* Search Bar */}
       <div
@@ -352,7 +399,7 @@ export default function ProductsPage() {
 
                       {/* Add to Cart */}
                       <button
-                        onClick={() => addToCart(product.id)}
+                        onClick={() => handleAddToCart(product)}
                         style={{
                           width: "85%",
                           border: "none",

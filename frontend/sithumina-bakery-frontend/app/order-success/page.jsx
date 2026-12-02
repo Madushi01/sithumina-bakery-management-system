@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useCart } from "../../context/CartContext";
 import "./order-success.css";
 
 const ORDER_STEPS = [
@@ -43,7 +42,6 @@ function getStatusMessage(status) {
 }
 
 export default function OrderSuccessPage() {
-  const { cartItems } = useCart();
   const [orderData, setOrderData] = useState(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
@@ -84,7 +82,7 @@ export default function OrderSuccessPage() {
   }
 
   // Cart eka empty nam (product page nathi nisa / items nathi nam) order success ekath empty pennanawa
-  if (!orderData || cartItems.length === 0) {
+  if (!orderData) {
     return (
       <main className="order-success-page">
         <section className="order-success-container">

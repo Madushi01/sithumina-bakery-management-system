@@ -2,7 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useCart } from "@/context/CartContext";
+
+type CartItemInput = {
+  id: string;
+  productId: string;
+  name: string;
+  price: number;
+  image: string;
+  quantity: number;
+  size: number;
+  requirements?: string;
+  deliveryDate?: string;
+};
+
+type CartContextValue = {
+  addToCart?: (item: CartItemInput) => void;
+};
 
 const products = [
   {
@@ -28,122 +45,123 @@ const products = [
     image: "/products/download (10).png",
   },
   {
-  id: "3",
-  name: "Blue Berry Cheese Cake",
-  price: 1500,
-  category: "Cakes",
-  rating: 5,
-  reviews: 12,
-  description:
-    "A delicious blueberry cheesecake with a creamy cheese filling and a sweet blueberry topping.",
-  image: "/products/download (17).png",
+    id: "3",
+    name: "Blue Berry Cheese Cake",
+    price: 1500,
+    category: "Cakes",
+    rating: 5,
+    reviews: 12,
+    description:
+      "A delicious blueberry cheesecake with a creamy cheese filling and a sweet blueberry topping.",
+    image: "/products/download (17).png",
   },
   {
-  id: "4",
-  name: "Butter Cake",
-  price: 1500,
-  category: "Cakes",
-  rating: 5,
-  reviews: 18,
-  description:
-    "A soft and moist butter cake made with fresh ingredients and rich buttery flavor.",
-  image: "/products/download (18).png",
+    id: "4",
+    name: "Butter Cake",
+    price: 1500,
+    category: "Cakes",
+    rating: 5,
+    reviews: 18,
+    description:
+      "A soft and moist butter cake made with fresh ingredients and rich buttery flavor.",
+    image: "/products/download (18).png",
   },
   {
-  id: "5",
-  name: "Croissant",
-  price: 500,
-  category: "Pastry",
-  rating: 5,
-  reviews: 15,
-  description:
-    "A freshly baked, buttery and crispy croissant with a soft and flaky texture.",
-  image: "/products/download (12).png",
+    id: "5",
+    name: "Croissant",
+    price: 500,
+    category: "Pastry",
+    rating: 5,
+    reviews: 15,
+    description:
+      "A freshly baked, buttery and crispy croissant with a soft and flaky texture.",
+    image: "/products/download (12).png",
   },
   {
-  id: "6",
-  name: "Danish Pastry",
-  price: 800,
-  category: "Pastry",
-  rating: 5,
-  reviews: 12,
-  description:
-    "A delicious Danish pastry with a soft, flaky texture and sweet filling.",
-  image: "/products/download (13).png",
-},
-{
-  id: "7",
-  name: "Shortcrust Pastry",
-  price: 1500,
-  category: "Pastry",
-  rating: 4,
-  reviews: 10,
-  description:
-    "A tasty shortcrust pastry with a rich, buttery and crumbly texture.",
-  image: "/products/download (19).png",
-},
-{
-  id: "8",
-  name: "Puff Pastry",
-  price: 500,
-  category: "Pastry",
-  rating: 4,
-  reviews: 14,
-  description:
-    "A crispy and light puff pastry made with delicious buttery layers.",
-  image: "/products/download (20).png",
-},
-{
-  id: "9",
-  name: "CupCake",
-  price: 450,
-  category: "Sweets",
-  rating: 5,
-  reviews: 20,
-  description:
-    "A freshly baked cupcake with a sweet and creamy topping.",
-  image: "/products/download (14).png",
-},
-{
-  id: "10",
-  name: "Chocolate Sweets",
-  price: 650,
-  category: "Sweets",
-  rating: 5,
-  reviews: 16,
-  description:
-    "Delicious chocolate sweets made with rich chocolate and fresh ingredients.",
-  image: "/products/download (15).png",
-},
-{
-  id: "11",
-  name: "Donuts",
-  price: 400,
-  category: "Sweets",
-  rating: 5,
-  reviews: 22,
-  description:
-    "Soft and fluffy freshly baked donuts with a delicious sweet topping.",
-  image: "/products/download (21).png",
-},
-{
-  id: "12",
-  name: "Chocolate Pancake",
-  price: 1100,
-  category: "Sweets",
-  rating: 5,
-  reviews: 11,
-  description:
-    "Soft and fluffy pancakes topped with delicious chocolate sauce.",
-  image: "/products/download (22).png",
-},
-  
+    id: "6",
+    name: "Danish Pastry",
+    price: 800,
+    category: "Pastry",
+    rating: 5,
+    reviews: 12,
+    description:
+      "A delicious Danish pastry with a soft, flaky texture and sweet filling.",
+    image: "/products/download (13).png",
+  },
+  {
+    id: "7",
+    name: "Shortcrust Pastry",
+    price: 1500,
+    category: "Pastry",
+    rating: 4,
+    reviews: 10,
+    description:
+      "A tasty shortcrust pastry with a rich, buttery and crumbly texture.",
+    image: "/products/download (19).png",
+  },
+  {
+    id: "8",
+    name: "Puff Pastry",
+    price: 500,
+    category: "Pastry",
+    rating: 4,
+    reviews: 14,
+    description:
+      "A crispy and light puff pastry made with delicious buttery layers.",
+    image: "/products/download (20).png",
+  },
+  {
+    id: "9",
+    name: "CupCake",
+    price: 450,
+    category: "Sweets",
+    rating: 5,
+    reviews: 20,
+    description:
+      "A freshly baked cupcake with a sweet and creamy topping.",
+    image: "/products/download (14).png",
+  },
+  {
+    id: "10",
+    name: "Chocolate Sweets",
+    price: 650,
+    category: "Sweets",
+    rating: 5,
+    reviews: 16,
+    description:
+      "Delicious chocolate sweets made with rich chocolate and fresh ingredients.",
+    image: "/products/download (15).png",
+  },
+  {
+    id: "11",
+    name: "Donuts",
+    price: 400,
+    category: "Sweets",
+    rating: 5,
+    reviews: 22,
+    description:
+      "Soft and fluffy freshly baked donuts with a delicious sweet topping.",
+    image: "/products/download (21).png",
+  },
+  {
+    id: "12",
+    name: "Chocolate Pancake",
+    price: 1100,
+    category: "Sweets",
+    rating: 5,
+    reviews: 11,
+    description:
+      "Soft and fluffy pancakes topped with delicious chocolate sauce.",
+    image: "/products/download (22).png",
+  },
 ];
 
 const sizes = [1, 2, 3]; // kg options
 
 export default function ProductDetailsPage() {
   const params = useParams();
+  const router = useRouter();
+  const { addToCart } = (useCart() || {}) as CartContextValue;
   const id = String(params.id);
 
   const product = products.find((item) => item.id === id);
@@ -165,10 +183,24 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const total = product.price * size * quantity;
+  const unitPriceBySize = product.price * size;
+  const total = unitPriceBySize * quantity;
 
   const handleAddToCart = () => {
-    setMessage("Added to cart successfully!");
+    addToCart?.({
+      id: `${product.id}-${size}kg`,
+      productId: product.id,
+      name: `${product.name} (${size}kg)`,
+      price: unitPriceBySize,
+      image: product.image,
+      quantity,
+      size,
+      requirements: requirements.trim() || undefined,
+      deliveryDate: deliveryDate || undefined,
+    });
+
+    setMessage("Added to cart! Redirecting...");
+    router.push("/cart");
   };
 
   const handleCustomRequest = () => {
@@ -209,7 +241,7 @@ export default function ProductDetailsPage() {
             </div>
 
             <h2 style={styles.price}>
-              Rs. {product.price.toLocaleString("en-LK")}
+              Rs. {unitPriceBySize.toLocaleString("en-LK")}
             </h2>
 
             <p style={styles.description}>{product.description}</p>
@@ -218,6 +250,7 @@ export default function ProductDetailsPage() {
             <p style={styles.label}>Quantity</p>
             <div style={styles.quantityBox}>
               <button
+                type="button"
                 style={styles.quantityButton}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               >
@@ -227,6 +260,7 @@ export default function ProductDetailsPage() {
               <span style={styles.quantityNumber}>{quantity}</span>
 
               <button
+                type="button"
                 style={styles.quantityButton}
                 onClick={() => setQuantity((q) => q + 1)}
               >
@@ -273,11 +307,19 @@ export default function ProductDetailsPage() {
 
             {/* Buttons */}
             <div style={styles.buttonRow}>
-              <button style={styles.cartButton} onClick={handleAddToCart}>
+              <button
+                type="button"
+                style={styles.cartButton}
+                onClick={handleAddToCart}
+              >
                 Add to Cart
               </button>
 
-              <button style={styles.customButton} onClick={handleCustomRequest}>
+              <button
+                type="button"
+                style={styles.customButton}
+                onClick={handleCustomRequest}
+              >
                 Submit Custom Request
               </button>
             </div>
