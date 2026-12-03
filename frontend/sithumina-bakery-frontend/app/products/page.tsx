@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -25,88 +26,28 @@ const categories: { name: string; products: Product[] }[] = [
   {
     name: "Cake",
     products: [
-      {
-        id: 1,
-        name: "Chocolate Cake",
-        price: 1500,
-        image: "/products/download (7).png",
-      },
-      {
-        id: 2,
-        name: "Vanilla Cake",
-        price: 1200,
-        image: "/products/download (10).png",
-      },
-      {
-        id: 3,
-        name: "Blue Berry Cheese Cake",
-        price: 1500,
-        image: "/products/download (17).png",
-      },
-      {
-        id: 4,
-        name: "Butter Cake",
-        price: 1500,
-        image: "/products/download (18).png",
-      },
+      { id: 1, name: "Chocolate Cake", price: 1500, image: "/products/download (7).png" },
+      { id: 2, name: "Vanilla Cake", price: 1200, image: "/products/download (10).png" },
+      { id: 3, name: "Blue Berry Cheese Cake", price: 1500, image: "/products/download (17).png" },
+      { id: 4, name: "Butter Cake", price: 1500, image: "/products/download (18).png" },
     ],
   },
   {
     name: "Pastry",
     products: [
-      {
-        id: 5,
-        name: "Croissant",
-        price: 500,
-        image: "/products/download (12).png",
-      },
-      {
-        id: 6,
-        name: "Danish pastry",
-        price: 800,
-        image: "/products/download (13).png",
-      },
-      {
-        id: 7,
-        name: "Shortcrust Pastry",
-        price: 1500,
-        image: "/products/download (19).png",
-      },
-      {
-        id: 8,
-        name: "Puff Pastry",
-        price: 500,
-        image: "/products/download (20).png",
-      },
+      { id: 5, name: "Croissant", price: 500, image: "/products/download (12).png" },
+      { id: 6, name: "Danish pastry", price: 800, image: "/products/download (13).png" },
+      { id: 7, name: "Shortcrust Pastry", price: 1500, image: "/products/download (19).png" },
+      { id: 8, name: "Puff Pastry", price: 500, image: "/products/download (20).png" },
     ],
   },
   {
     name: "Sweets",
     products: [
-      {
-        id: 9,
-        name: "CupCake",
-        price: 450,
-        image: "/products/download (14).png",
-      },
-      {
-        id: 10,
-        name: "Chocolate Sweets",
-        price: 650,
-        image: "/products/download (15).png",
-      },
-      {
-        id: 11,
-        name: "Donuts",
-        price: 400,
-        image: "/products/download (21).png",
-      },
-      {
-        id: 12,
-        name: "Chocolate Pancake",
-        price: 1100,
-        image: "/products/download (22).png",
-      },
+      { id: 9, name: "CupCake", price: 450, image: "/products/download (14).png" },
+      { id: 10, name: "Chocolate Sweets", price: 650, image: "/products/download (15).png" },
+      { id: 11, name: "Donuts", price: 400, image: "/products/download (21).png" },
+      { id: 12, name: "Chocolate Pancake", price: 1100, image: "/products/download (22).png" },
     ],
   },
 ];
@@ -116,6 +57,18 @@ export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [added, setAdded] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
+
+  // Customize Cake States
+  const [showCustomize, setShowCustomize] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [cakeType, setCakeType] = useState("");
+  const [cakeSize, setCakeSize] = useState("");
+  const [flavour, setFlavour] = useState("");
+  const [requiredDate, setRequiredDate] = useState("");
+  const [description, setDescription] = useState("");
+  const [designImage, setDesignImage] = useState<File | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const filteredCategories = categories
     .map((category) => ({
@@ -137,6 +90,24 @@ export default function ProductsPage() {
     }
 
     setAdded((old) => (old.includes(product.id) ? old : [...old, product.id]));
+  };
+
+  // Customize Cake Form Submit
+  const handleCustomizeSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    console.log("Customize Cake Request:", {
+      customerName,
+      phone,
+      cakeType,
+      cakeSize,
+      flavour,
+      requiredDate,
+      description,
+      designImage,
+    });
+
+    setSubmitted(true);
   };
 
   return (
@@ -453,6 +424,472 @@ export default function ProductsPage() {
           </p>
         )}
       </div>
+
+      {/* ===================================== */}
+      {/* CUSTOMIZE CAKE BANNER */}
+      {/* ===================================== */}
+
+      <section
+        style={{
+          maxWidth: "1250px",
+          margin: "65px auto 30px",
+          padding: "30px 5%",
+          backgroundColor: "#fbf4ef",
+          borderRadius: "20px",
+          boxSizing: "border-box",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          alignItems: "center",
+          gap: "25px",
+        }}
+      >
+        {/* LEFT SIDE - TEXT AND BUTTON */}
+
+        <div style={{ textAlign: "left", padding: "10px" }}>
+          <p
+            style={{
+              color: "#96704f",
+              fontSize: "13px",
+              fontWeight: 700,
+              letterSpacing: "2px",
+              marginBottom: "12px",
+            }}
+          >
+            MADE JUST FOR YOU
+          </p>
+
+          <h2
+            style={{
+              color: "#30231c",
+              fontSize: "28px",
+              margin: "0 0 14px",
+              lineHeight: 1.3,
+            }}
+          >
+            Want a Special Cake?
+          </h2>
+
+          <p
+            style={{
+              color: "#78675d",
+              fontSize: "14px",
+              lineHeight: 1.8,
+              marginBottom: "22px",
+              maxWidth: "480px",
+            }}
+          >
+            Create your own cake design for your special
+            occasion. Choose your favourite flavour, size
+            and decorations. Let us make your dream cake!
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowCustomize(!showCustomize);
+              setSubmitted(false);
+            }}
+            style={{
+              backgroundColor: "#96704f",
+              color: "#ffffff",
+              border: "none",
+              borderRadius: "25px",
+              padding: "14px 32px",
+              fontSize: "15px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            {showCustomize ? "Close Customize Form ✕" : "Customize Cake"}
+          </button>
+        </div>
+
+        {/* RIGHT SIDE - CAKE IMAGE */}
+
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <img
+            src="/products/download (7).png"
+            alt="Special customized cake"
+            style={{
+              width: "100%",
+              maxWidth: "420px",
+              height: "270px",
+              objectFit: "contain",
+              display: "block",
+              borderRadius: "15px",
+            }}
+          />
+        </div>
+      </section>
+
+      {/* ===================================== */}
+      {/* CUSTOMIZE CAKE FORM */}
+      {/* ===================================== */}
+
+      {showCustomize && (
+        <section
+          id="customize-cake"
+          style={{
+            maxWidth: "1250px",
+            margin: "30px auto 20px",
+            padding: "45px 5%",
+            backgroundColor: "#fbf4ef",
+            borderRadius: "20px",
+            boxSizing: "border-box",
+          }}
+        >
+          <div
+            style={{
+              textAlign: "center",
+              marginBottom: "35px",
+            }}
+          >
+            <p
+              style={{
+                color: "#96704f",
+                fontSize: "14px",
+                fontWeight: 600,
+                letterSpacing: "2px",
+                marginBottom: "10px",
+              }}
+            >
+              MADE JUST FOR YOU
+            </p>
+
+            <h2
+              style={{
+                fontSize: "30px",
+                color: "#30231c",
+                margin: "0 0 12px",
+                fontWeight: 700,
+              }}
+            >
+              Customize Your Cake
+            </h2>
+
+            <p
+              style={{
+                color: "#78675d",
+                fontSize: "15px",
+                lineHeight: 1.7,
+                maxWidth: "650px",
+                margin: "0 auto",
+              }}
+            >
+              Create a special cake for your special occasion.
+              Tell us your ideas and let us make your dream cake!
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              gap: "35px",
+              alignItems: "start",
+            }}
+          >
+            {/* LEFT SIDE - IMAGE */}
+
+            <div>
+              <div
+                style={{
+                  width: "100%",
+                  minHeight: "300px",
+                  borderRadius: "15px",
+                  overflow: "hidden",
+                  backgroundColor: "#f2e4d9",
+                }}
+              >
+                <img
+                  src="/products/download (23).png"
+                  alt="Customized cake example"
+                  style={{
+                    width: "100%",
+                    height: "320px",
+                    objectFit: "contain",
+                    display: "block",
+                    padding: "15px",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+
+              <h3
+                style={{
+                  color: "#49372d",
+                  fontSize: "20px",
+                  margin: "20px 0 10px",
+                }}
+              >
+                Your Idea, Our Creation!
+              </h3>
+
+              <p
+                style={{
+                  color: "#78675d",
+                  fontSize: "14px",
+                  lineHeight: 1.8,
+                  margin: 0,
+                }}
+              >
+                Birthdays, weddings, anniversaries or any
+                special occasion. You can request your own
+                cake design, flavour and size.
+              </p>
+            </div>
+
+            {/* RIGHT SIDE - FORM */}
+
+            <div
+              style={{
+                backgroundColor: "#ffffff",
+                padding: "25px",
+                borderRadius: "15px",
+                boxShadow: "0 3px 15px rgba(0,0,0,0.06)",
+                boxSizing: "border-box",
+              }}
+            >
+              <h3
+                style={{
+                  color: "#30231c",
+                  fontSize: "21px",
+                  margin: "0 0 22px",
+                }}
+              >
+                Cake Request Form
+              </h3>
+
+              <form onSubmit={handleCustomizeSubmit}>
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Customer Name *
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    required
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Cake Type *
+                  </label>
+                  <select
+                    value={cakeType}
+                    onChange={(e) => setCakeType(e.target.value)}
+                    required
+                    style={inputStyle}
+                  >
+                    <option value="">Select Cake Type</option>
+                    <option value="Birthday Cake">Birthday Cake</option>
+                    <option value="Wedding Cake">Wedding Cake</option>
+                    <option value="Anniversary Cake">Anniversary Cake</option>
+                    <option value="Chocolate Cake">Chocolate Cake</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Cake Size *
+                  </label>
+                  <select
+                    value={cakeSize}
+                    onChange={(e) => setCakeSize(e.target.value)}
+                    required
+                    style={inputStyle}
+                  >
+                    <option value="">Select Cake Size</option>
+                    <option value="1 kg">1 kg</option>
+                    <option value="1.5 kg">1.5 kg</option>
+                    <option value="2 kg">2 kg</option>
+                    <option value="2.5 kg">2.5 kg</option>
+                    <option value="3 kg">3 kg</option>
+                    <option value="Custom Size">Custom Size</option>
+                  </select>
+                </div>
+
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Cake Flavour *
+                  </label>
+                  <select
+                    value={flavour}
+                    onChange={(e) => setFlavour(e.target.value)}
+                    required
+                    style={inputStyle}
+                  >
+                    <option value="">Select Flavour</option>
+                    <option value="Chocolate">Chocolate</option>
+                    <option value="Vanilla">Vanilla</option>
+                    <option value="Ribbon">Ribbon</option>
+                    <option value="Butter">Butter</option>
+                    <option value="Red Velvet">Red Velvet</option>
+                    <option value="Strawberry">Strawberry</option>
+                  </select>
+                </div>
+
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Required Date *
+                  </label>
+                  <input
+                    type="date"
+                    value={requiredDate}
+                    onChange={(e) => setRequiredDate(e.target.value)}
+                    min={new Date().toISOString().split("T")[0]}
+                    required
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div style={{ marginBottom: "17px" }}>
+                  <label style={labelStyle}>
+                    Describe Your Cake Design *
+                  </label>
+                  <textarea
+                    placeholder="Describe your cake design, colours, decorations and any special requirements..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    required
+                    rows={4}
+                    style={{
+                      ...inputStyle,
+                      resize: "vertical",
+                      fontFamily: "Arial, sans-serif",
+                    }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: "22px" }}>
+                  <label style={labelStyle}>
+                    Upload Design Image (Optional)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      setDesignImage(e.target.files?.[0] || null)
+                    }
+                    style={{
+                      ...inputStyle,
+                      padding: "10px",
+                    }}
+                  />
+
+                  {designImage && (
+                    <p
+                      style={{
+                        color: "#96704f",
+                        fontSize: "12px",
+                        marginTop: "7px",
+                      }}
+                    >
+                      Selected file: {designImage.name}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  style={{
+                    width: "100%",
+                    padding: "14px",
+                    border: "none",
+                    borderRadius: "25px",
+                    backgroundColor: "#96704f",
+                    color: "#ffffff",
+                    fontSize: "15px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Submit Cake Request
+                </button>
+
+                {submitted && (
+                  <div
+                    style={{
+                      marginTop: "18px",
+                      padding: "13px",
+                      backgroundColor: "#edf7ed",
+                      color: "#27632a",
+                      borderRadius: "8px",
+                      fontSize: "14px",
+                      textAlign: "center",
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    Your cake request has been submitted in
+                    this prototype! Our team will contact you
+                    to confirm the design and price.
+                  </div>
+                )}
+              </form>
+
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#8b7b70",
+                  textAlign: "center",
+                  lineHeight: 1.6,
+                  marginTop: "17px",
+                }}
+              >
+                Our bakery team will contact you to confirm
+                your cake design, availability and final price.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }
+
+// Shared form styles
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "12px 14px",
+  border: "1px solid #e5d5c9",
+  borderRadius: "8px",
+  backgroundColor: "#ffffff",
+  color: "#30231c",
+  fontSize: "14px",
+  outline: "none",
+  boxSizing: "border-box",
+};
+
+const labelStyle: React.CSSProperties = {
+  display: "block",
+  marginBottom: "7px",
+  color: "#49372d",
+  fontSize: "14px",
+  fontWeight: 600,
+};
