@@ -1,7 +1,8 @@
+
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const slides = [
   { title: 'Freshly Baked Happiness', lines: ['Delicious cakes,', 'pastries & sweets made fresh for you.'] },
@@ -14,14 +15,25 @@ export default function HeroBanner() {
   const [active, setActive] = useState(0);
   const s = slides[active];
 
+  // Automatically change slide every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActive((current) => (current + 1) % slides.length);
+    }, 7000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <section className="bg-[#fff5ea] px-6 pb-4 pt-5 md:px-14">
       <h1 className="text-3xl font-bold text-[#2b1a10] md:text-4xl">{s.title}</h1>
+
       <p className="mt-1 text-base font-bold leading-snug text-[#2b1a10] md:text-lg">
         {s.lines[0]}
         <br />
         {s.lines[1]}
       </p>
+
       <Link
         href="/products"
         className="mt-4 inline-block rounded-md bg-[#8b5e3c] px-8 py-2.5 text-sm font-bold text-white hover:bg-[#744c2f]"
