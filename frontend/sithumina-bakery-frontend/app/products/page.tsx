@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import Link from "next/link";
 import { useCart } from "../../context/CartContext";
 
@@ -54,6 +55,7 @@ const categories: { name: string; products: Product[] }[] = [
 
 export default function ProductsPage() {
   const { addToCart, cartCount } = (useCart() || {}) as CartContextValue;
+
   const [search, setSearch] = useState("");
   const [added, setAdded] = useState<number[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -89,11 +91,13 @@ export default function ProductsPage() {
       });
     }
 
-    setAdded((old) => (old.includes(product.id) ? old : [...old, product.id]));
+    setAdded((old) =>
+      old.includes(product.id) ? old : [...old, product.id]
+    );
   };
 
   // Customize Cake Form Submit
-  const handleCustomizeSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCustomizeSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     console.log("Customize Cake Request:", {
@@ -112,6 +116,7 @@ export default function ProductsPage() {
 
   return (
     <main
+      className="products-page"
       style={{
         minHeight: "100vh",
         width: "100%",
@@ -124,6 +129,7 @@ export default function ProductsPage() {
     >
       {/* Page Heading + Cart Link */}
       <div
+        className="products-heading"
         style={{
           position: "relative",
           maxWidth: "1250px",
@@ -165,6 +171,7 @@ export default function ProductsPage() {
 
       {/* Search Bar */}
       <div
+        className="products-search"
         style={{
           display: "flex",
           justifyContent: "center",
@@ -193,7 +200,13 @@ export default function ProductsPage() {
       </div>
 
       {/* Product Categories */}
-      <div style={{ maxWidth: "1250px", margin: "0 auto" }}>
+      <div
+        className="products-categories"
+        style={{
+          maxWidth: "1250px",
+          margin: "0 auto",
+        }}
+      >
         {filteredCategories.map((category) => {
           const isExpanded = expanded.includes(category.name);
 
@@ -251,6 +264,7 @@ export default function ProductsPage() {
 
               {/* Product Cards and Arrows */}
               <div
+                className="product-list-row"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -259,6 +273,7 @@ export default function ProductsPage() {
               >
                 <button
                   aria-label="Previous products"
+                  className="product-arrow"
                   style={{
                     border: "none",
                     background: "transparent",
@@ -272,6 +287,7 @@ export default function ProductsPage() {
                 </button>
 
                 <div
+                  className="product-grid"
                   style={{
                     flex: 1,
                     display: "grid",
@@ -284,6 +300,7 @@ export default function ProductsPage() {
                   {products.map((product) => (
                     <div
                       key={product.id}
+                      className="product-card"
                       style={{
                         width: "100%",
                         maxWidth: "230px",
@@ -314,6 +331,7 @@ export default function ProductsPage() {
                       >
                         {/* Product Image */}
                         <div
+                          className="product-image"
                           style={{
                             width: "100%",
                             height: "150px",
@@ -394,6 +412,7 @@ export default function ProductsPage() {
 
                 <button
                   aria-label="Next products"
+                  className="product-arrow"
                   style={{
                     border: "none",
                     background: "transparent",
@@ -425,11 +444,9 @@ export default function ProductsPage() {
         )}
       </div>
 
-      {/* ===================================== */}
       {/* CUSTOMIZE CAKE BANNER */}
-      {/* ===================================== */}
-
       <section
+        className="customize-banner"
         style={{
           maxWidth: "1250px",
           margin: "65px auto 30px",
@@ -444,7 +461,6 @@ export default function ProductsPage() {
         }}
       >
         {/* LEFT SIDE - TEXT AND BUTTON */}
-
         <div style={{ textAlign: "left", padding: "10px" }}>
           <p
             style={{
@@ -500,12 +516,13 @@ export default function ProductsPage() {
               cursor: "pointer",
             }}
           >
-            {showCustomize ? "Close Customize Form ✕" : "Customize Cake"}
+            {showCustomize
+              ? "Close Customize Form ✕"
+              : "Customize Cake"}
           </button>
         </div>
 
         {/* RIGHT SIDE - CAKE IMAGE */}
-
         <div
           style={{
             width: "100%",
@@ -529,13 +546,11 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      {/* ===================================== */}
       {/* CUSTOMIZE CAKE FORM */}
-      {/* ===================================== */}
-
       {showCustomize && (
         <section
           id="customize-cake"
+          className="customize-form"
           style={{
             maxWidth: "1250px",
             margin: "30px auto 20px",
@@ -589,15 +604,16 @@ export default function ProductsPage() {
           </div>
 
           <div
+            className="customize-form-grid"
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(280px, 1fr))",
               gap: "35px",
               alignItems: "start",
             }}
           >
             {/* LEFT SIDE - IMAGE */}
-
             <div>
               <div
                 style={{
@@ -647,7 +663,6 @@ export default function ProductsPage() {
             </div>
 
             {/* RIGHT SIDE - FORM */}
-
             <div
               style={{
                 backgroundColor: "#ffffff",
@@ -672,6 +687,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Customer Name *
                   </label>
+
                   <input
                     type="text"
                     placeholder="Enter your name"
@@ -686,6 +702,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Phone Number *
                   </label>
+
                   <input
                     type="tel"
                     placeholder="Enter your phone number"
@@ -700,6 +717,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Cake Type *
                   </label>
+
                   <select
                     value={cakeType}
                     onChange={(e) => setCakeType(e.target.value)}
@@ -719,6 +737,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Cake Size *
                   </label>
+
                   <select
                     value={cakeSize}
                     onChange={(e) => setCakeSize(e.target.value)}
@@ -739,6 +758,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Cake Flavour *
                   </label>
+
                   <select
                     value={flavour}
                     onChange={(e) => setFlavour(e.target.value)}
@@ -759,6 +779,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Required Date *
                   </label>
+
                   <input
                     type="date"
                     value={requiredDate}
@@ -773,6 +794,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Describe Your Cake Design *
                   </label>
+
                   <textarea
                     placeholder="Describe your cake design, colours, decorations and any special requirements..."
                     value={description}
@@ -791,6 +813,7 @@ export default function ProductsPage() {
                   <label style={labelStyle}>
                     Upload Design Image (Optional)
                   </label>
+
                   <input
                     type="file"
                     accept="image/*"
@@ -869,12 +892,185 @@ export default function ProductsPage() {
           </div>
         </section>
       )}
+
+      {/* RESPONSIVE CSS - SAME FILE */}
+      <style jsx global>{`
+        .products-page {
+          overflow-x: hidden;
+        }
+
+        .product-grid {
+          min-width: 0;
+        }
+
+        .product-card {
+          min-width: 0;
+        }
+
+        .customize-banner,
+        .customize-form {
+          width: 100%;
+        }
+
+        .customize-form-grid {
+          width: 100%;
+        }
+
+        @media (max-width: 768px) {
+          .products-page {
+            padding: 25px 4% 40px !important;
+          }
+
+          .products-heading {
+            justify-content: space-between !important;
+            gap: 12px;
+          }
+
+          .products-heading h1 {
+            font-size: 25px !important;
+          }
+
+          .products-heading a {
+            position: static !important;
+            padding: 9px 15px !important;
+          }
+
+          .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 15px !important;
+          }
+
+          .product-card {
+            max-width: none !important;
+          }
+
+          .customize-banner {
+            padding: 25px 4% !important;
+            gap: 15px !important;
+          }
+
+          .customize-banner h2 {
+            font-size: 24px !important;
+          }
+
+          .customize-form {
+            padding: 30px 4% !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .products-page {
+            padding: 20px 12px 35px !important;
+          }
+
+          .products-heading {
+            gap: 10px !important;
+            margin-bottom: 22px !important;
+          }
+
+          .products-heading h1 {
+            font-size: 22px !important;
+          }
+
+          .products-heading a {
+            font-size: 12px !important;
+            padding: 8px 12px !important;
+          }
+
+          .products-search {
+            width: 100%;
+            margin-bottom: 25px !important;
+          }
+
+          .products-search input {
+            width: 100% !important;
+          }
+
+          .products-categories h2 {
+            font-size: 19px !important;
+          }
+
+          .product-list-row {
+            gap: 5px !important;
+          }
+
+          .product-arrow {
+            display: none !important;
+          }
+
+          .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+          }
+
+          .product-card {
+            min-height: 245px !important;
+            padding: 8px !important;
+            border-radius: 12px !important;
+          }
+
+          .product-image {
+            height: 120px !important;
+          }
+
+          .product-card button {
+            width: 100% !important;
+            font-size: 11px !important;
+            padding: 8px 5px !important;
+          }
+
+          .customize-banner {
+            grid-template-columns: 1fr !important;
+            padding: 22px 16px !important;
+            margin-top: 40px !important;
+          }
+
+          .customize-banner h2 {
+            font-size: 23px !important;
+          }
+
+          .customize-banner img {
+            max-width: 100% !important;
+            height: 220px !important;
+          }
+
+          .customize-form {
+            padding: 25px 14px !important;
+          }
+
+          .customize-form h2 {
+            font-size: 24px !important;
+          }
+
+          .customize-form-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: 22px !important;
+          }
+
+          .customize-form-grid > div {
+            min-width: 0;
+            width: 100%;
+          }
+
+          .customize-form input,
+          .customize-form select,
+          .customize-form textarea {
+            width: 100% !important;
+            max-width: 100% !important;
+            font-size: 14px !important;
+          }
+
+          .customize-form button[type="submit"] {
+            font-size: 14px !important;
+          }
+        }
+      `}</style>
     </main>
   );
 }
 
 // Shared form styles
-const inputStyle: React.CSSProperties = {
+const inputStyle: CSSProperties = {
   width: "100%",
   padding: "12px 14px",
   border: "1px solid #e5d5c9",
@@ -886,7 +1082,7 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-const labelStyle: React.CSSProperties = {
+const labelStyle: CSSProperties = {
   display: "block",
   marginBottom: "7px",
   color: "#49372d",
