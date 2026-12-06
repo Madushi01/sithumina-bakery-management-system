@@ -19,15 +19,26 @@ interface Product {
   is_available: boolean;
 }
 
+// Correctly handles Laravel product image paths
 function getProductImage(image: string | null): string {
   if (!image) {
     return "/product/Bakery Logo.jpeg";
   }
 
-  if (image.startsWith("http")) {
+  // If the image already has a complete URL
+  if (
+    image.startsWith("http://") ||
+    image.startsWith("https://")
+  ) {
     return image;
   }
 
+  // If Laravel returns a path beginning with /storage/
+  if (image.startsWith("/")) {
+    return `http://127.0.0.1:8000${image}`;
+  }
+
+  // If Laravel returns a path such as products/cake.jpg
   return `${STORAGE_URL}${image.replace(/^\/+/, "")}`;
 }
 
@@ -159,6 +170,10 @@ function ProductDetailsContent() {
             <img
               src={getProductImage(product.image)}
               alt={product.name}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = "/product/Bakery Logo.jpeg";
+              }}
               className="w-full max-h-[450px] object-contain rounded-xl"
             />
           </div>
@@ -234,7 +249,7 @@ function ProductDetailsContent() {
               </div>
             </div>
 
-            {/* Requirements */}
+            {/* Special Requirements */}
             <div className="mb-5">
               <label className="block font-semibold text-gray-700 mb-2">
                 Special Requirements
@@ -249,7 +264,7 @@ function ProductDetailsContent() {
               />
             </div>
 
-            {/* Delivery Date */}
+            {/* Required Date */}
             <div className="mb-5">
               <label className="block font-semibold text-gray-700 mb-2">
                 Required Date
