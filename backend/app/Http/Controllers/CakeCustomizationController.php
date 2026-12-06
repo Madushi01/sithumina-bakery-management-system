@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
@@ -15,12 +16,25 @@ class CakeCustomizationController extends Controller
     {
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
-            'phone_number' => ['required', 'string', 'max:30'],
+
+            // Accept exactly 10 numeric digits only
+            'phone_number' => [
+                'required',
+                'regex:/^[0-9]{10}$/',
+            ],
+
             'cake_type' => ['required', 'string', 'max:255'],
             'cake_size' => ['required', 'string', 'max:255'],
             'cake_flavour' => ['required', 'string', 'max:255'],
-            'required_date' => ['required', 'date', 'after_or_equal:today'],
+
+            'required_date' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+            ],
+
             'design_description' => ['required', 'string'],
+
             'design_image' => [
                 'nullable',
                 'image',
@@ -29,6 +43,7 @@ class CakeCustomizationController extends Controller
             ],
         ]);
 
+        // Upload cake design image if provided
         if ($request->hasFile('design_image')) {
             $validated['design_image'] = $request
                 ->file('design_image')
@@ -52,7 +67,7 @@ class CakeCustomizationController extends Controller
                 'notes' => 'Custom cake request. Final price to be confirmed.',
             ]);
 
-            // Link the cake customization to the new order
+            // Link cake customization to the new order
             $customization = CakeCustomization::create([
                 'order_id' => $order->id,
                 'customer_name' => $validated['customer_name'],

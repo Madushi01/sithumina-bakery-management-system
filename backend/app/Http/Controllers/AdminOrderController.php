@@ -30,15 +30,15 @@ class AdminOrderController extends Controller
     }
 
     // Display a single order
-      public function show($id)
-       {
+    public function show($id)
+    {
         $order = Order::with([
-        'items',
-        'cakeCustomizations',
-      ])->findOrFail($id);
+            'items',
+            'cakeCustomizations',
+        ])->findOrFail($id);
 
-      return response()->json($order);
-}
+        return response()->json($order);
+    }
 
     // Update order status
     public function updateStatus(Request $request, $id)
@@ -72,8 +72,19 @@ class AdminOrderController extends Controller
     public function assignDeliveryPerson(Request $request, $id)
     {
         $validated = $request->validate([
-            'delivery_person_name' => ['required', 'string', 'max:255'],
-            'delivery_person_phone' => ['required', 'string', 'max:30'],
+            'delivery_person_name' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+
+            // Accept exactly 10 numeric digits
+            'delivery_person_phone' => [
+                'required',
+                'string',
+                'regex:/^[0-9]{10}$/',
+            ],
+
             'delivery_status' => [
                 'required',
                 Rule::in([

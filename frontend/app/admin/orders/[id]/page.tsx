@@ -213,6 +213,11 @@ function OrderDetailsContent() {
       return;
     }
 
+    if (!/^[0-9]{10}$/.test(deliveryPersonPhone)) {
+      setError("Please enter a valid 10-digit delivery person contact number.");
+      return;
+    }
+
     const token = localStorage.getItem("admin_token");
 
     if (!token) {
@@ -500,10 +505,24 @@ function OrderDetailsContent() {
               <input
                 type="tel"
                 value={deliveryPersonPhone}
-                onChange={(e) => setDeliveryPersonPhone(e.target.value)}
-                placeholder="Enter contact number"
+                onChange={(e) => {
+                  const numbersOnly = e.target.value
+                    .replace(/[^0-9]/g, "")
+                    .slice(0, 10);
+
+                  setDeliveryPersonPhone(numbersOnly);
+                }}
+                placeholder="Enter 10-digit contact number"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength={10}
+                required
                 className="w-full rounded-md border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#8B5E3C]"
               />
+
+              <p className="mt-2 text-xs text-gray-500">
+                Enter 10 digits only. Letters and symbols are not allowed.
+              </p>
             </div>
 
             <div>

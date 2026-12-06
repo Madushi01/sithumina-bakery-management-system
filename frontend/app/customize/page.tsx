@@ -30,6 +30,18 @@ export default function CustomizeCakePage() {
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    // Validate phone number before submitting
+    const phoneNumber = String(
+      formData.get("phone_number") || ""
+    );
+
+    if (!/^[0-9]{10}$/.test(phoneNumber)) {
+      setMessage("Please enter a valid 10-digit phone number.");
+      setMessageType("error");
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch(
         `${API_URL}/api/cake-customizations`,
@@ -125,8 +137,12 @@ export default function CustomizeCakePage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
 
+              {/* Customer Name */}
               <div>
-                <label className={labelStyle}>Customer Name *</label>
+                <label className={labelStyle}>
+                  Customer Name *
+                </label>
+
                 <input
                   type="text"
                   name="customer_name"
@@ -136,26 +152,49 @@ export default function CustomizeCakePage() {
                 />
               </div>
 
+              {/* Phone Number - Numbers Only */}
               <div>
-                <label className={labelStyle}>Phone Number *</label>
+                <label className={labelStyle}>
+                  Phone Number *
+                </label>
+
                 <input
                   type="tel"
                   name="phone_number"
-                  placeholder="Enter your phone number"
+                  placeholder="Enter your 10-digit phone number"
                   className={inputStyle}
+                  inputMode="numeric"
+                  pattern="[0-9]{10}"
+                  maxLength={10}
                   required
+                  onChange={(event) => {
+                    const numbersOnly = event.currentTarget.value
+                      .replace(/[^0-9]/g, "")
+                      .slice(0, 10);
+
+                    event.currentTarget.value = numbersOnly;
+                  }}
                 />
+
+                <p className="mt-2 text-xs text-[#6E6E6E]">
+                  Enter 10 digits only. Letters and symbols are not allowed.
+                </p>
               </div>
 
+              {/* Cake Type */}
               <div>
                 <label className={labelStyle}>Cake Type *</label>
+
                 <select
                   name="cake_type"
                   className={inputStyle}
                   required
                   defaultValue=""
                 >
-                  <option value="" disabled>Select cake type</option>
+                  <option value="" disabled>
+                    Select cake type
+                  </option>
+
                   <option value="Birthday Cake">Birthday Cake</option>
                   <option value="Wedding Cake">Wedding Cake</option>
                   <option value="Anniversary Cake">Anniversary Cake</option>
@@ -164,15 +203,20 @@ export default function CustomizeCakePage() {
                 </select>
               </div>
 
+              {/* Cake Size */}
               <div>
                 <label className={labelStyle}>Cake Size *</label>
+
                 <select
                   name="cake_size"
                   className={inputStyle}
                   required
                   defaultValue=""
                 >
-                  <option value="" disabled>Select cake size</option>
+                  <option value="" disabled>
+                    Select cake size
+                  </option>
+
                   <option value="1 lb">1 lb</option>
                   <option value="2 lb">2 lb</option>
                   <option value="3 lb">3 lb</option>
@@ -182,15 +226,20 @@ export default function CustomizeCakePage() {
                 </select>
               </div>
 
+              {/* Cake Flavour */}
               <div>
                 <label className={labelStyle}>Cake Flavour *</label>
+
                 <select
                   name="cake_flavour"
                   className={inputStyle}
                   required
                   defaultValue=""
                 >
-                  <option value="" disabled>Select cake flavour</option>
+                  <option value="" disabled>
+                    Select cake flavour
+                  </option>
+
                   <option value="Chocolate">Chocolate</option>
                   <option value="Vanilla">Vanilla</option>
                   <option value="Ribbon">Ribbon</option>
@@ -200,8 +249,10 @@ export default function CustomizeCakePage() {
                 </select>
               </div>
 
+              {/* Required Date */}
               <div>
                 <label className={labelStyle}>Required Date *</label>
+
                 <input
                   type="date"
                   name="required_date"
@@ -211,10 +262,12 @@ export default function CustomizeCakePage() {
                 />
               </div>
 
+              {/* Cake Design Description */}
               <div>
                 <label className={labelStyle}>
                   Describe your Cake Design *
                 </label>
+
                 <textarea
                   name="design_description"
                   rows={4}
@@ -224,24 +277,29 @@ export default function CustomizeCakePage() {
                 />
               </div>
 
+              {/* Design Image Upload */}
               <div>
                 <label className={labelStyle}>
                   Upload Design Image (optional)
                 </label>
+
                 <input
                   type="file"
                   name="design_image"
                   accept="image/jpeg,image/png,image/webp"
                   className={`${inputStyle} file:mr-4 file:rounded-md file:border-0 file:bg-[#F2E3D5] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#82593B]`}
                 />
+
                 <p className="mt-2 text-xs text-[#6E6E6E]">
                   Upload a reference image of your preferred cake design.
                 </p>
               </div>
 
+              {/* Success or Error Message */}
               {message && (
                 <p
                   role="status"
+                  aria-live="polite"
                   className={`rounded-md p-3 text-sm ${
                     messageType === "success"
                       ? "bg-green-50 text-green-700"
@@ -252,6 +310,7 @@ export default function CustomizeCakePage() {
                 </p>
               )}
 
+              {/* Submit Button */}
               <div className="flex justify-center pt-3 md:justify-end">
                 <button
                   type="submit"
