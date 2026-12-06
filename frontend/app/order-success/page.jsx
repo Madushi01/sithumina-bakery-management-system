@@ -5,9 +5,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import "./order-success.css";
 
+// Automatically handles NEXT_PUBLIC_API_URL with or without /api
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+)
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 
 const ORDER_STEPS = [
   "Pending",
@@ -33,50 +36,54 @@ function formatDisplayDate(dateStr) {
 }
 
 function getStatusMessage(status) {
-  switch (status) {
-    case "Pending":
+  switch (String(status || "").toLowerCase()) {
+    case "pending":
       return "Your order has been received and is awaiting confirmation.";
-
-    case "Confirmed":
+    case "confirmed":
       return "Your order has been confirmed by Sithumina Bakery.";
-
-    case "Preparing":
-    case "In Kitchen":
+    case "preparing":
+    case "in kitchen":
       return "Your order is currently being prepared. We will notify you when it is ready.";
-
-    case "Ready":
+    case "ready":
       return "Your order is freshly prepared and ready for delivery or pickup.";
-
-    case "Delivered":
-    case "Completed":
+    case "delivered":
+    case "completed":
       return "Your order has been completed. Thank you for choosing Sithumina Bakery!";
-
-    case "Cancelled":
+    case "cancelled":
       return "This order has been cancelled. Please contact Sithumina Bakery for assistance.";
-
     default:
       return "Your order has been received and is awaiting confirmation.";
   }
 }
 
 function mapServerOrder(order) {
-  return {
-    orderNumber: order.order_number,
+  const items = Array.isArray(order.items)
+    ? order.items.map((item) => {
+        const price = Number(item.unit_price ?? item.price) || 0;
+        const quantity = Number(item.quantity) || 1;
 
-    status: order.status || "Pending",
-
-    items: Array.isArray(order.items)
-      ? order.items.map((item) => ({
+        return {
           id: item.id,
-          name: item.product_name,
-          price: Number(item.unit_price) || 0,
-          quantity: Number(item.quantity) || 1,
-          subtotal: Number(item.subtotal) || 0,
-        }))
-      : [],
+          name:
+            item.product_name ||
+            item.name ||
+            item.product?.name ||
+            "Bakery Product",
+          price,
+          quantity,
+          subtotal:
+            Number(item.subtotal) || price * quantity,
+        };
+      })
+    : [];
+
+  return {
+    orderNumber: order.order_number || "",
+    status: order.status || "Pending",
+    items,
 
     deliveryLabel:
-      order.order_type === "delivery"
+      String(order.order_type || "").toLowerCase() === "delivery"
         ? "Home Delivery"
         : "Bakery Pickup",
 
@@ -100,6 +107,7 @@ function mapServerOrder(order) {
 export default function OrderSuccessPage() {
   const [orderData, setOrderData] = useState(null);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [refreshError, setRefreshError] = useState("");
 
   useEffect(() => {
     let isActive = true;
@@ -107,13 +115,14 @@ export default function OrderSuccessPage() {
     async function loadOrder() {
       let savedOrder = null;
 
+      // STEP 1: Read the locally saved order
       try {
         const saved = localStorage.getItem("sithumina_latest_order");
 
         if (saved) {
           const parsed = JSON.parse(saved);
 
-          if (parsed && parsed.orderNumber) {
+          if (parsed?.orderNumber) {
             savedOrder = parsed;
 
             if (isActive) {
@@ -122,50 +131,100 @@ export default function OrderSuccessPage() {
           }
         }
       } catch (error) {
-        console.error("Could not read saved order:", error);
+        console.error("Saved order reading error:", error);
       }
 
       try {
+        // STEP 2: Get the order number
         const params = new URLSearchParams(window.location.search);
 
         const orderNumber =
-          params.get("order") || savedOrder?.orderNumber;
+          params.get("order") ||
+          params.get("orderNumber") ||
+          savedOrder?.orderNumber;
 
-        if (orderNumber) {
-          const response = await fetch(
-            `${API_BASE_URL}/api/orders/${encodeURIComponent(orderNumber)}`,
-            {
-              method: "GET",
-              headers: {
-                Accept: "application/json",
-              },
-              cache: "no-store",
-            }
+        if (!orderNumber) {
+          throw new Error(
+            "Order number is missing. Please open your order from My Orders."
           );
+        }
 
-          if (!response.ok) {
-            throw new Error("Could not retrieve order from the server.");
-          }
+        // STEP 3: Retrieve the order from Laravel
+        const apiEndpoint =
+          `${API_BASE_URL}/api/orders/${encodeURIComponent(orderNumber)}`;
 
-          const responseData = await response.json();
+        console.log("Retrieving order:", apiEndpoint);
 
-          if (responseData.order) {
-            const latestOrder = mapServerOrder(responseData.order);
+        const response = await fetch(apiEndpoint, {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+          },
+          cache: "no-store",
+        });
 
-            if (isActive) {
-              setOrderData(latestOrder);
-            }
+        // Read the actual server response
+        const responseText = await response.text();
 
-            localStorage.setItem(
-              "sithumina_latest_order",
-              JSON.stringify(latestOrder)
-            );
-          }
+        let responseData = {};
+
+        try {
+          responseData = responseText
+            ? JSON.parse(responseText)
+            : {};
+        } catch {
+          throw new Error(
+            `Server returned an invalid response. HTTP ${response.status}.`
+          );
+        }
+
+        // STEP 4: Handle unsuccessful responses
+        if (!response.ok) {
+          const serverMessage =
+            responseData.message ||
+            responseData.error ||
+            "Unknown server error";
+
+          throw new Error(
+            `Order retrieval failed. HTTP ${response.status}: ${serverMessage}`
+          );
+        }
+
+        if (!responseData.order) {
+          throw new Error(
+            "The server did not return order details."
+          );
+        }
+
+        // STEP 5: Convert the server order
+        const latestOrder = mapServerOrder(responseData.order);
+
+        if (!latestOrder.orderNumber) {
+          throw new Error(
+            "The server returned an order without an order number."
+          );
+        }
+
+        // STEP 6: Update the page and local storage
+        localStorage.setItem(
+          "sithumina_latest_order",
+          JSON.stringify(latestOrder)
+        );
+
+        if (isActive) {
+          setOrderData(latestOrder);
+          setRefreshError("");
         }
       } catch (error) {
-        console.error("Order refresh failed:", error);
+        console.error("Order retrieval error:", error);
 
-        // Keep the saved order visible if the server is unavailable.
+        if (isActive) {
+          setRefreshError(
+            error instanceof Error
+              ? error.message
+              : "Unable to retrieve the latest order details."
+          );
+        }
       } finally {
         if (isActive) {
           setIsHydrated(true);
@@ -180,14 +239,13 @@ export default function OrderSuccessPage() {
     };
   }, []);
 
+  // LOADING
   if (!isHydrated) {
     return (
       <main className="order-success-page">
         <section className="order-success-container">
           <div className="confirmation-hero">
-            <div className="success-checkmark" aria-hidden="true">
-              ✓
-            </div>
+            <div className="success-checkmark">✓</div>
             <h1>Loading Order Details...</h1>
           </div>
         </section>
@@ -195,33 +253,43 @@ export default function OrderSuccessPage() {
     );
   }
 
+  // NO ORDER
   if (!orderData) {
     return (
       <main className="order-success-page">
         <section className="order-success-container">
           <div className="empty-order-card">
             <h1>No Recent Order Found</h1>
+
             <p>
-              You haven't placed an order yet. Explore our bakery items and
-              place an order to track it here.
+              {refreshError ||
+                "No order details could be found. Please check My Orders."}
             </p>
 
-            <Link href="/products" className="continue-shopping-btn">
-              Explore Products
+            <Link href="/my-orders" className="continue-shopping-btn">
+              View My Orders
             </Link>
+
+            <div style={{ marginTop: "15px" }}>
+              <Link href="/products" className="continue-shopping-btn">
+                Explore Products
+              </Link>
+            </div>
           </div>
         </section>
       </main>
     );
   }
 
-  // Convert backend Completed status into the final Delivered tracking step.
+  // ORDER TRACKING STATUS
+  const normalizedStatus = String(orderData.status || "").toLowerCase();
+
   const trackingStatus =
-    String(orderData.status || "").toLowerCase() === "completed"
+    normalizedStatus === "completed"
       ? "delivered"
-      : String(orderData.status || "").toLowerCase() === "in kitchen"
+      : normalizedStatus === "in kitchen"
         ? "preparing"
-        : String(orderData.status || "").toLowerCase();
+        : normalizedStatus;
 
   const currentStepIndex = Math.max(
     0,
@@ -230,12 +298,14 @@ export default function OrderSuccessPage() {
     )
   );
 
+  // ORDER AMOUNTS
   const subtotal =
     Number(orderData.subtotal) ||
     (orderData.items || []).reduce(
       (sum, item) =>
         sum +
-        (Number(item.price) || 0) * (Number(item.quantity) || 1),
+        (Number(item.price) || 0) *
+          (Number(item.quantity) || 1),
       0
     );
 
@@ -248,7 +318,7 @@ export default function OrderSuccessPage() {
     <main className="order-success-page">
       <section className="order-success-container">
 
-        {/* TOP CONFIRMATION */}
+        {/* ORDER CONFIRMATION */}
         <div className="confirmation-hero">
           <div className="success-checkmark" aria-hidden="true">
             ✓
@@ -261,19 +331,41 @@ export default function OrderSuccessPage() {
           </p>
 
           <div className="order-number-box">
-            <span className="order-number-label">Order Number</span>
+            <span className="order-number-label">
+              Order Number
+            </span>
+
             <strong className="order-number-value">
               {orderData.orderNumber}
             </strong>
           </div>
         </div>
 
-        {/* ORDERED ITEMS + DELIVERY INFORMATION */}
+        {/* SERVER UPDATE NOTICE */}
+        {refreshError && (
+          <div
+            style={{
+              marginBottom: "20px",
+              padding: "12px 16px",
+              borderRadius: "8px",
+              background: "#FFF8E1",
+              color: "#795548",
+              fontSize: "14px",
+            }}
+          >
+            Your saved order is displayed, but the latest server update
+            could not be retrieved: {refreshError}
+          </div>
+        )}
+
+        {/* ORDER DETAILS */}
         <div className="order-details-grid">
 
           {/* ORDERED ITEMS */}
           <div className="order-column">
-            <h2 className="detail-section-title">Ordered Items</h2>
+            <h2 className="detail-section-title">
+              Ordered Items
+            </h2>
 
             <div className="detail-card">
               <div className="ordered-items-list">
@@ -297,7 +389,7 @@ export default function OrderSuccessPage() {
                       </span>
 
                       <span className="ordered-item-price">
-                        Rs. {itemSubtotal.toLocaleString()}
+                        Rs. {itemSubtotal.toLocaleString("en-LK")}
                       </span>
                     </div>
                   );
@@ -309,17 +401,23 @@ export default function OrderSuccessPage() {
               <div className="order-cost-rows">
                 <div className="cost-row">
                   <span>Subtotal:</span>
-                  <strong>Rs. {subtotal.toLocaleString()}</strong>
+                  <strong>
+                    Rs. {subtotal.toLocaleString("en-LK")}
+                  </strong>
                 </div>
 
                 <div className="cost-row">
                   <span>Delivery Fee:</span>
-                  <strong>Rs. {deliveryFee.toLocaleString()}</strong>
+                  <strong>
+                    Rs. {deliveryFee.toLocaleString("en-LK")}
+                  </strong>
                 </div>
 
                 <div className="cost-row total-row">
                   <span>Total:</span>
-                  <strong>Rs. {total.toLocaleString()}</strong>
+                  <strong>
+                    Rs. {total.toLocaleString("en-LK")}
+                  </strong>
                 </div>
               </div>
             </div>
@@ -370,7 +468,7 @@ export default function OrderSuccessPage() {
                 </strong>
               </div>
 
-              {/* DELIVERY PERSON INFORMATION */}
+              {/* DELIVERY PERSON DETAILS */}
               {orderData.deliveryLabel === "Home Delivery" && (
                 <>
                   <div className="card-inner-divider" />
@@ -380,7 +478,10 @@ export default function OrderSuccessPage() {
                   </h3>
 
                   <div className="info-row">
-                    <span className="info-label">Delivery Person:</span>
+                    <span className="info-label">
+                      Delivery Person:
+                    </span>
+
                     <strong className="info-value">
                       {orderData.deliveryPersonName ||
                         "Not assigned yet"}
@@ -391,6 +492,7 @@ export default function OrderSuccessPage() {
                     <span className="info-label">
                       Delivery Person Phone:
                     </span>
+
                     <strong className="info-value">
                       {orderData.deliveryPersonPhone ||
                         "Not assigned yet"}
@@ -398,7 +500,10 @@ export default function OrderSuccessPage() {
                   </div>
 
                   <div className="info-row">
-                    <span className="info-label">Delivery Status:</span>
+                    <span className="info-label">
+                      Delivery Status:
+                    </span>
+
                     <strong className="info-value">
                       {orderData.deliveryStatus ||
                         "Waiting for assignment"}
@@ -410,7 +515,7 @@ export default function OrderSuccessPage() {
           </div>
         </div>
 
-        {/* TRACK YOUR ORDER */}
+        {/* ORDER TRACKING */}
         <div className="tracking-section">
           <h2 className="detail-section-title">
             Track Your Order
@@ -425,7 +530,8 @@ export default function OrderSuccessPage() {
               const isCompletedOrCurrent =
                 index <= currentStepIndex;
 
-              const isCurrent = index === currentStepIndex;
+              const isCurrent =
+                index === currentStepIndex;
 
               return (
                 <div
